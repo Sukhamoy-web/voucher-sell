@@ -1,0 +1,6 @@
+{
+  "appId": "com.voucherssell.app",
+  "appName": "Vouchers Sell",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
