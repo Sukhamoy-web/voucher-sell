@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vouchers Sell</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <!-- LOGIN SCREEN -->
+  <div id="authScreen" class="auth-wrap">
+    <div class="card auth-card">
+      <h1>Vouchers Sell</h1>
+      <p class="muted">Sign in to manage vouchers, billing & team</p>
+      <label>Email</label>
+      <input id="loginEmail" type="email" placeholder="admin@example.com" />
+      <label>Password</label>
+      <input id="loginPassword" type="password" placeholder="••••••••" />
+      <button id="loginBtn" class="btn primary full">Sign In</button>
+      <div id="authMsg" class="msg"></div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appScreen" class="app-wrap hidden">
+    <header class="topbar">
+      <div>
+        <div class="brand">Vouchers Sell</div>
+        <div id="roleBadge" class="badge">USER</div>
+      </div>
+      <button id="logoutBtn" class="btn ghost small">Logout</button>
+    </header>
+
+    <main class="content">
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard" class="tab active">
+        <div class="grid-2">
+          <div class="stat-card">
+            <div class="stat-label">Total Sell</div>
+            <div id="statSell" class="stat-val">₹0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Profit</div>
+            <div id="statProfit" class="stat-val green">₹0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">UPI Collected</div>
+            <div id="statUpi" class="stat-val">₹0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Cash Collected</div>
+            <div id="statCash" class="stat-val">₹0</div>
+          </div>
+          <div class="stat-card span-2 due-card">
+            <div class="stat-label">Total Due (Credit / Partial)</div>
+            <div id="statDue" class="stat-val red">₹0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Recent Sales</h3>
+          <div id="recentSalesList" class="list"></div>
+        </div>
+      </section>
+
+      <!-- SELL FLOW -->
+      <section id="tab-sell" class="tab">
+        <div class="card">
+          <div class="steps-bar">
+            <span id="stepDot1" class="step active">1. Item</span>
+            <span id="stepDot2" class="step">2. Customer</span>
+            <span id="stepDot3" class="step">3. Pay</span>
+            <span id="stepDot4" class="step">4. Code</span>
+          </div>
+
+          <!-- Step 1 -->
+          <div id="sellStep1">
+            <h3>Select Voucher</h3>
+            <label>Search App / Website</label>
+            <input id="sellSearch" type="text" placeholder="e.g. Google Play, Amazon..." />
+            <label>Product & Available Stock</label>
+            <select id="sellProductSelect"></select>
+            <label>Quantity</label>
+            <input id="sellQty" type="number" min="1" value="1" />
+            <div class="total-box">
+              <span>Total Amount</span>
+              <strong id="sellTotalPreview">₹0</strong>
+            </div>
+            <button id="confirmItemBtn" class="btn primary full">Confirm</button>
+          </div>
+
+          <!-- Step 2 -->
+          <div id="sellStep2" class="hidden">
+            <h3>Customer Details</h3>
+            <label>Customer Name *</label>
+            <input id="custName" type="text" placeholder="Full name" />
+            <label>Mobile Number *</label>
+            <input id="custPhone" type="tel" placeholder="10-digit mobile" />
+            <label>Email ID (for auto voucher delivery) *</label>
+            <input id="custEmail" type="email" placeholder="customer@mail.com" />
+            <div class="row gap">
+              <button id="backToStep1Btn" class="btn ghost flex1">Back</button>
+              <button id="toStep3Btn" class="btn primary flex1">Next</button>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div id="sellStep3" class="hidden">
+            <h3>Payment Option</h3>
+            <div class="pay-grid">
+              <button type="button" class="pay-opt active" data-mode="UPI">UPI</button>
+              <button type="button" class="pay-opt" data-mode="CASH">Cash</button>
+              <button type="button" class="pay-opt" data-mode="CREDIT">On Credit</button>
+              <button type="button" class="pay-opt" data-mode="PARTIAL">Partial</button>
+            </div>
+
+            <div id="partialBox" class="hidden">
+              <label>Paid Amount Now (₹)</label>
+              <input id="partialPaidInput" type="number" min="0" step="0.01" placeholder="Enter paid amount" />
+              <label>Partial Paid Via</label>
+              <select id="partialMethod">
+                <option value="UPI">UPI</option>
+                <option value="CASH">Cash</option>
+              </select>
+            </div>
+
+            <div id="upiBox" class="qr-box hidden">
+              <div class="muted" id="upiInfoText"></div>
+              <div id="qrCodeContainer" class="qr-center"></div>
+              <label>UTR / Reference Number *</label>
+              <input id="utrInput" type="text" placeholder="Enter 12-digit UTR" />
+            </div>
+
+            <div class="summary-mini">
+              <div>Total: <strong id="payTotalText">₹0</strong></div>
+              <div>Paid Now: <strong id="payPaidText">₹0</strong></div>
+              <div>Due: <strong id="payDueText" class="red">₹0</strong></div>
+            </div>
+
+            <div class="row gap">
+              <button id="backToStep2Btn" class="btn ghost flex1">Back</button>
+              <button id="nextIssueCodeBtn" class="btn primary flex1">Next & Issue Code</button>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div id="sellStep4" class="hidden">
+            <h3>Voucher Issued</h3>
+            <p class="muted" id="emailStatusText"></p>
+            <div id="issuedCodesBox" class="codes-box"></div>
+            <button id="newSaleBtn" class="btn primary full">New Sale</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- INVENTORY -->
+      <section id="tab-inventory" class="tab">
+        <div class="card">
+          <h3>Search Vouchers</h3>
+          <input id="invSearch" type="text" placeholder="Search app/site name..." />
+        </div>
+
+        <div id="addStockCard" class="card">
+          <h3>Add Voucher Codes (Bulk)</h3>
+          <label>App / Website Name</label>
+          <input id="invApp" type="text" placeholder="e.g. Google Play" />
+          <div class="grid-3">
+            <div>
+              <label>Amount (₹)</label>
+              <input id="invAmount" type="number" placeholder="10" />
+            </div>
+            <div>
+              <label>Buy Price (₹)</label>
+              <input id="invBuy" type="number" step="0.01" placeholder="9" />
+            </div>
+            <div>
+              <label>Sell Price (₹)</label>
+              <input id="invSell" type="number" step="0.01" placeholder="10" />
+            </div>
+          </div>
+          <label>Codes (one per line or comma separated)</label>
+          <textarea id="invCodes" rows="5" placeholder="CODE1&#10;CODE2&#10;CODE3"></textarea>
+          <button id="addStockBtn" class="btn primary full">Store Vouchers</button>
+          <div id="invMsg" class="msg"></div>
+        </div>
+
+        <div class="card">
+          <h3>Stock List</h3>
+          <div id="inventoryList" class="list"></div>
+        </div>
+      </section>
+
+      <!-- HISTORY & DUE -->
+      <section id="tab-history" class="tab">
+        <div class="row gap mb">
+          <button id="filterAllBtn" class="btn small primary flex1">All Sales</button>
+          <button id="filterDueBtn" class="btn small ghost flex1">Due / Credit</button>
+        </div>
+        <div id="historyList" class="list"></div>
+      </section>
+
+      <!-- SETTINGS & TEAM -->
+      <section id="tab-settings" class="tab">
+        <div id="adminSettingsCard" class="card">
+          <h3>UPI & Email Settings</h3>
+          <label>UPI ID</label>
+          <input id="cfgUpiId" type="text" placeholder="yourname@upi" />
+          <label>UPI Payee Name</label>
+          <input id="cfgUpiName" type="text" placeholder="Vouchers Sell" />
+          <label>Google Apps Script Email Web App URL</label>
+          <input id="cfgMailUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+          <button id="saveSettingsBtn" class="btn primary full">Save Settings</button>
+          <div id="cfgMsg" class="msg"></div>
+        </div>
+
+        <div id="teamCard" class="card">
+          <h3>Team Members & Permissions</h3>
+          <p class="muted small-note">Create user in Firebase Auth first, then assign role here.</p>
+          <label>Team Member Email</label>
+          <input id="teamEmail" type="email" placeholder="staff@example.com" />
+          <label>Role</label>
+          <select id="teamRole">
+            <option value="staff">Staff (Sell + Own Sales)</option>
+            <option value="stock">Stock Manager (Inventory Only)</option>
+            <option value="admin">Admin (Full Access)</option>
+          </select>
+          <button id="saveTeamBtn" class="btn primary full">Save Role</button>
+          <div id="teamList" class="list mt"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="dashboard">Home</button>
+      <button class="nav-btn" data-tab="sell">Sell</button>
+      <button class="nav-btn" data-tab="inventory">Stock</button>
+      <button class="nav-btn" data-tab="history">Due/Log</button>
+      <button class="nav-btn" data-tab="settings">More</button>
+    </nav>
+  </div>
+
+  <!-- DUE COLLECT MODAL -->
+  <div id="dueModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Collect Due</h3>
+      <div id="dueModalInfo" class="muted mb"></div>
+      <label>Amount to Collect (₹)</label>
+      <input id="dueCollectAmount" type="number" step="0.01" />
+      <label>Payment Mode</label>
+      <select id="dueCollectMode">
+        <option value="UPI">UPI</option>
+        <option value="CASH">Cash</option>
+      </select>
+      <label>UTR (if UPI)</label>
+      <input id="dueCollectUtr" type="text" placeholder="Optional / Required for UPI" />
+      <div class="row gap mt">
+        <button id="closeDueModalBtn" class="btn ghost flex1">Cancel</button>
+        <button id="confirmDueBtn" class="btn primary flex1">Collect</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
