@@ -1,0 +1,14 @@
+{
+  "name": "vouchers-sell",
+  "version": "1.0.0",
+  "description": "Gift Voucher Inventory & Billing App",
+  "main": "www/index.html",
+  "scripts": {
+    "build": "echo 'Ready for Capacitor'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}
